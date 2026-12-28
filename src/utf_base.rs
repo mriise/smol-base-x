@@ -61,12 +61,14 @@ pub trait UtfBase<const BASE: usize> {
                 i += 1;
             }
 
+            if carry != 0 {
+                return Err(DecodeError::InvalidLength(buf.len() + 1));
+            }
+
             length = i + zeroes;
             if length > buf.len() {
                 return Err(DecodeError::InvalidLength(length));
             }
-
-            assert!(carry == 0);
         }
         // Skip trailing spaces.
         while iter.peek() == Some(&' ') {
@@ -121,12 +123,14 @@ pub trait UtfBase<const BASE: usize> {
                 i += 1;
             }
 
+            if carry != 0 {
+                return Err(DecodeError::InvalidLength(buf.len() + 1));
+            }
+
             length = i + zeroes;
             if length + extra_bytes > buf.len() {
                 return Err(DecodeError::InvalidLength(length));
             }
-
-            assert!(carry == 0);
         }
         buf.rotate_left(buf.len() - length);
 

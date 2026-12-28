@@ -304,6 +304,21 @@ mod tests {
             }
         }
     }
+
+    #[test]
+    fn encode_small_buffer_returns_error_without_panicking() {
+        use crate::{Base10, DecodeError};
+
+        // Buffer smaller than encoded output with leading zeros should return InvalidLength, not panic.
+        let mut small = [0u8; 3];
+        let result = Base10::encode_mut(&[0x00, 0x00, 0xff], &mut small);
+        assert!(matches!(result, Err(DecodeError::InvalidLength(_))));
+
+        // Buffer smaller than Base58 output should return InvalidLength, not panic.
+        let mut tiny = [0u8; 2];
+        let result = Base58Btc::encode_mut(b"abc", &mut tiny);
+        assert!(matches!(result, Err(DecodeError::InvalidLength(_))));
+    }
     
     #[test]
     #[cfg(feature = "unstable")]
