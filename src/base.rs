@@ -170,11 +170,12 @@ pub trait Base<const BASE: usize> {
             }
 
             length = i;
-            if length > buf.len() {
-                return Err(DecodeError::InvalidLength(length));
+            if carry != 0 {
+                return Err(DecodeError::InvalidLength(buf.len() + 1));
             }
-
-            assert!(carry == 0);
+            if length + zeroes > buf.len() {
+                return Err(DecodeError::InvalidLength(length + zeroes));
+            }
         }
 
         length += zeroes;
@@ -263,13 +264,9 @@ pub trait Base<const BASE: usize> {
             }
 
             length = i;
-            // size is already known to be correct
-            // if length > arr.len() {
-            //     return Err(DecodeError::InvalidLength(length));
-            // }
-
-            // generally we dont want to panic in release if we can avoid it, consider using debug_assert
-            assert!(carry == 0);
+            if carry != 0 {
+                return Err(DecodeError::InvalidLength(arr.len() + 1));
+            }
         }
 
         length += ones;
@@ -340,12 +337,9 @@ pub trait Base<const BASE: usize> {
             }
 
             length = i;
-            // length known at compile time
-            // if length > arr.len() {
-            //     return Err(DecodeError::InvalidLength(length));
-            // }
-
-            assert!(carry == 0);
+            if carry != 0 {
+                return Err(DecodeError::InvalidLength(arr.len() + 1));
+            }
         }
 
         length += zeroes;
